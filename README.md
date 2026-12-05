@@ -7,7 +7,7 @@ corners, edges and surface, then estimates how PSA, BGS, CGC and TAG would likel
 Everything runs in the browser. Photos are never uploaded anywhere. Results are estimates only,
 and the project is not affiliated with PSA, Beckett, CGC or TAG.
 
-**Live:** https://hoshangj.github.io/CardLab/
+**Live:** https://hoshangj.github.io/CardLab/index.html
 
 ## Run locally
 
