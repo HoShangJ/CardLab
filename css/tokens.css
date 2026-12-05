@@ -1,0 +1,53 @@
+/* Design tokens: colours, type, spacing, light + dark palettes */
+:root{
+  /* light */
+  --paper:#F2F3F5; --surface:#FFFFFF; --surface-2:#F8F9FA; --sunken:#EDEFF2;
+  --ink:#111318; --ink-2:#3A3F49; --muted:#6B7280;
+  --line:#E4E6EB; --line-strong:#C7CBD3;
+  --accent:#2B54F0; --accent-soft:#EEF2FF; --accent-line:#C3D0FF;
+  --psa:#C8102E; --bgs:#16181C; --cgc:#0F4C9E; --tag:#0B7A54;
+  --good:#0B7A54; --warn:#A0670C; --bad:#B0263B;
+  --good-bg:#E6F4EE; --warn-bg:#FCF4E4; --bad-bg:#FCEDEF;
+  --good-line:#B2DCCB; --warn-line:#E8D3A6; --bad-line:#EEBFC7;
+  --shadow-sm:0 1px 2px rgba(17,19,24,.05);
+  --shadow-md:0 4px 16px rgba(17,19,24,.07);
+  --shadow-lg:0 20px 60px rgba(17,19,24,.24);
+  --display:'Barlow Condensed',Impact,'Arial Narrow',sans-serif;
+  --body:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',Consolas,'Courier New',monospace;
+  --r:12px; --r-sm:8px;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:34px; --s7:48px;
+  color-scheme:light;
+}
+/* A dark surround genuinely helps when judging a card's surface, so this is
+   a real feature here rather than decoration. */
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0E1014; --surface:#171A20; --surface-2:#1C1F26; --sunken:#0A0C0F;
+    --ink:#EEF0F4; --ink-2:#C2C7D0; --muted:#9AA1AD;
+    --line:#282C34; --line-strong:#3C424D;
+    --accent:#7E9BFF; --accent-soft:#1A2138; --accent-line:#2E3C63;
+    --psa:#E4536B; --bgs:#C9CFDA; --cgc:#5B92E5; --tag:#3FB98A;
+    --good:#3FB98A; --warn:#D9A441; --bad:#E4677E;
+    --good-bg:#12291F; --warn-bg:#2A2113; --bad-bg:#2B161B;
+    --good-line:#1F4A38; --warn-line:#4A3A1A; --bad-line:#4A2630;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.4);
+    --shadow-md:0 4px 16px rgba(0,0,0,.45);
+    --shadow-lg:0 20px 60px rgba(0,0,0,.6);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0E1014; --surface:#171A20; --surface-2:#1C1F26; --sunken:#0A0C0F;
+  --ink:#EEF0F4; --ink-2:#C2C7D0; --muted:#9AA1AD;
+  --line:#282C34; --line-strong:#3C424D;
+  --accent:#7E9BFF; --accent-soft:#1A2138; --accent-line:#2E3C63;
+  --psa:#E4536B; --bgs:#C9CFDA; --cgc:#5B92E5; --tag:#3FB98A;
+  --good:#3FB98A; --warn:#D9A441; --bad:#E4677E;
+  --good-bg:#12291F; --warn-bg:#2A2113; --bad-bg:#2B161B;
+  --good-line:#1F4A38; --warn-line:#4A3A1A; --bad-line:#4A2630;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.4);
+  --shadow-md:0 4px 16px rgba(0,0,0,.45);
+  --shadow-lg:0 20px 60px rgba(0,0,0,.6);
+  color-scheme:dark;
+}

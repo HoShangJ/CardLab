@@ -1,0 +1,103 @@
+/* Touch targets, tablet and phone layouts */
+/* ============ RESPONSIVE / TOUCH ============ */
+html{-webkit-text-size-adjust:100%}
+body{overscroll-behavior-y:none}
+/* respect notches and rounded corners */
+header .wrap{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
+main.wrap{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
+footer.wrap{padding-bottom:max(40px,calc(28px + env(safe-area-inset-bottom)))}
+
+/* every tappable thing clears the 44px minimum on touch */
+@media(pointer:coarse){
+  nav button{min-height:44px}
+  .btn{min-height:46px}
+  .btn.ghost{min-height:44px}
+  .btn.tiny{min-height:40px;min-width:44px}
+  .games button{min-height:40px}
+  .seg button{min-height:40px}
+  .slot-bar button{min-height:46px}
+  .linkbtn{min-height:34px;display:inline-flex;align-items:center}
+  .xbtn{min-width:44px;min-height:44px}
+  .toc a{min-height:40px;display:flex;align-items:center}
+  input[type=range]{height:34px}
+}
+
+/* upload actions sit outside the drop zone so nothing nests badly */
+.slot-bar{display:flex;gap:8px;margin-top:8px}
+.slot-bar button{flex:1;font-family:var(--body);font-size:13px;background:var(--surface);
+  border:1px solid var(--line);border-radius:8px;padding:9px 8px;cursor:pointer;color:var(--ink)}
+.slot-bar button:hover{border-color:var(--ink)}
+.slot-bar button.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.drop{-webkit-tap-highlight-color:transparent}
+
+/* ---- tablets: iPad mini 744, iPad 810, iPad Air/Pro 820-834 ---- */
+@media(min-width:721px) and (max-width:1024px){
+  .wrap{max-width:100%}
+  h1{font-size:40px}
+  .slabs{grid-template-columns:repeat(4,1fr)}
+  .center-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .guide-grid{grid-template-columns:190px 1fr;gap:26px}
+  .sheet{max-width:92vw}
+  .sheet.wide{max-width:94vw}
+}
+/* tablet portrait is narrow enough to want stacked analysis panels */
+@media(min-width:721px) and (max-width:840px){
+  .center-grid{grid-template-columns:1fr;gap:20px}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+}
+
+/* ---- large phones / small tablets in landscape ---- */
+@media(max-width:720px){
+  .slots{grid-template-columns:1fr}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+}
+
+/* ---- phones ---- */
+@media(max-width:480px){
+  .wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+  .view{padding:26px 0 60px}
+  h1{font-size:31px}
+  h2{font-size:21px}
+  .lede{font-size:14.5px}
+  .slabs{grid-template-columns:repeat(2,1fr);gap:10px}
+  .slab .g{font-size:32px}
+  .metrics{grid-template-columns:1fr;gap:14px}
+  .verdict{flex-direction:column-reverse;align-items:flex-start;gap:10px}
+  .stamp{transform:rotate(-3deg)}
+  .do-dont{grid-template-columns:1fr}
+  .guide-grid{grid-template-columns:1fr}
+  .toc{position:static;display:flex;gap:4px;overflow-x:auto;padding-bottom:6px;
+       border-bottom:1px solid var(--line);margin-bottom:14px;-webkit-overflow-scrolling:touch}
+  .toc a{border-left:0;border-bottom:2px solid transparent;white-space:nowrap;font-size:12.5px;padding:6px 9px}
+  .toc a:hover{border-left:0;border-bottom-color:var(--ink)}
+  .ins-controls{flex-direction:column;align-items:stretch}
+  .seg{justify-content:space-between}
+  .seg button{flex:1;text-align:center;font-size:11.5px;padding:8px 4px}
+  .ins-sliders{flex-direction:column;align-items:stretch;gap:12px}
+  .zoomrow{justify-content:space-between}
+  .center-grid{gap:18px}
+}
+/* very small phones (iPhone SE) */
+@media(max-width:380px){
+  .slabs{grid-template-columns:1fr}
+  h1{font-size:28px}
+  .seg button{font-size:11px}
+}
+
+/* wide tables shouldn't break the layout on narrow screens */
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:4px 0 8px}
+.tablewrap table{min-width:420px;margin:0}
+
+/* ---- modals on touch devices ---- */
+.modal{overscroll-behavior:contain}
+@media(max-width:720px){
+  .modal{padding:0;align-items:stretch}
+  .sheet{max-width:100%;width:100%;max-height:100vh;height:100vh;border-radius:0}
+  .sheet-hd{padding-top:max(16px,env(safe-area-inset-top))}
+  .sheet-ft{padding-bottom:max(13px,calc(13px + env(safe-area-inset-bottom)));
+            position:sticky;bottom:0;background:var(--surface)}
+  .sheet-bd{-webkit-overflow-scrolling:touch}
+}
+@supports(height:100dvh){
+  @media(max-width:720px){ .sheet{max-height:100dvh;height:100dvh} }
+}

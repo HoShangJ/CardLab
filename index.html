@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
+<meta name="theme-color" content="#F4F5F7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Cardlab">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%2314161A'/%3E%3Crect x='52' y='34' width='76' height='112' rx='7' fill='none' stroke='%23F4F5F7' stroke-width='7'/%3E%3Crect x='68' y='52' width='44' height='76' fill='%232D5BFF'/%3E%3C/svg%3E">
+<title>Cardlab — Pokémon &amp; Riftbound Pre-Grading</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/responsive.css">
+<link rel="stylesheet" href="css/features.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap hbar">
+    <a class="brand" href="#" onclick="go('grade');return false">
+      <span class="mark" aria-hidden="true"></span>
+      <span><b>CARDLAB</b><span>Pre-grade analysis</span></span>
+    </a>
+    <nav>
+      <button onclick="go('grade')" data-nav="grade" aria-current="page">Grade</button>
+      <button onclick="go('guide')" data-nav="guide">Guide</button>
+      <button onclick="go('history')" data-nav="history">History <span id="histCount" class="mono" style="font-size:11px"></span></button>
+      <button onclick="go('calibrate')" data-nav="calibrate">Calibrate</button>
+      <button class="themebtn" id="themeBtn" onclick="toggleTheme()" aria-label="Switch colour theme" title="Switch colour theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+
+<!-- ============ GRADE ============ -->
+<section id="v-grade" class="view on">
+  <div id="uploadSection">
+    <p class="eyebrow">Instant condition analysis</p>
+    <h1>Grade your card</h1>
+    <p class="lede">Upload the front and back of an English or Japanese Pokémon card, or a Riftbound card. Cardlab finds and straightens the card, measures centering, corners, edges and surface from your photos, and estimates how PSA, BGS, CGC and TAG would likely grade it. Free, and nothing leaves your device.</p>
+
+    <div class="stepper" id="stepper" aria-label="Progress">
+      <div class="stp on" id="stp1"><span class="dot">1</span><span class="lbl">Add photos</span></div>
+      <div class="stp-line" id="line1"></div>
+      <div class="stp" id="stp2"><span class="dot">2</span><span class="lbl">Align</span></div>
+      <div class="stp-line" id="line2"></div>
+      <div class="stp" id="stp3"><span class="dot">3</span><span class="lbl">Grade</span></div>
+    </div>
+
+    <div class="starter" id="starter">
+      <p><b>First time here?</b> Load a sample card to see a full report before shooting your own.</p>
+      <button class="btn ghost" onclick="loadDemo()">Try a sample card</button>
+    </div>
+
+    <div class="games" role="group" aria-label="Card type">
+      <button data-game="pokemon-en" aria-pressed="true" onclick="pickGame(this)">Pokémon <span class="lang">English</span></button>
+      <button data-game="pokemon-jp" aria-pressed="false" onclick="pickGame(this)">Pokémon <span class="lang">Japanese</span></button>
+      <button data-game="riftbound" aria-pressed="false" onclick="pickGame(this)">Riftbound</button>
+    </div>
+    <p class="game-tip" id="gameTip"></p>
+
+    <div class="slots">
+      <div class="slot">
+        <p class="tag" id="frontLabel">Front</p>
+        <div id="frontBtn" class="drop" role="button" tabindex="0" aria-labelledby="frontLabel" data-side="front">
+          <div class="ph"><strong>Add the front image</strong><em>tap to choose, or drag one in</em></div>
+        </div>
+        <div class="slot-bar" id="frontBar"></div>
+        <input type="file" accept="image/*" hidden id="frontInput">
+        <input type="file" accept="image/*" capture="environment" hidden id="frontCam">
+      </div>
+      <div class="slot">
+        <p class="tag" id="backLabel">Back</p>
+        <div id="backBtn" class="drop" role="button" tabindex="0" aria-labelledby="backLabel" data-side="back">
+          <div class="ph"><strong>Add the back image</strong><em>tap to choose, or drag one in</em></div>
+        </div>
+        <div class="slot-bar" id="backBar"></div>
+        <input type="file" accept="image/*" hidden id="backInput">
+        <input type="file" accept="image/*" capture="environment" hidden id="backCam">
+      </div>
+    </div>
+
+    <div class="align-required" id="alignRequired" hidden></div>
+
+    <div class="actions">
+      <button class="btn" id="analyzeBtn" disabled onclick="runAnalysis()">Analyse card</button>
+      <div class="progress" id="progress" hidden>
+        <p id="progressText">Reading images…</p>
+        <div class="bar"><i id="progressBar"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="results" hidden aria-live="polite" aria-atomic="false"></div>
+</section>
+
+<!-- ============ GUIDE ============ -->
+<section id="v-guide" class="view">
+  <p class="eyebrow">Documentation</p>
+  <h1>How to use Cardlab</h1>
+  <p class="lede">Everything you need to get a reliable read — and how to interpret what comes back.</p>
+  <hr class="sep">
+  <div class="guide-grid">
+    <aside class="toc">
+      <a href="#g1">1 · Quick start</a>
+      <a href="#g2">2 · Photography SOP</a>
+      <a href="#g7">3 · Crop &amp; Align</a>
+      <a href="#g8">4 · Surface Inspector</a>
+      <a href="#g3">5 · Reading your report</a>
+      <a href="#g10">5b · Card types</a>
+      <a href="#g4">6 · Centering explained</a>
+      <a href="#g5">7 · The four scales</a>
+      <a href="#g6">8 · Limits &amp; accuracy</a>
+      <a href="#g9">9 · Phone &amp; tablet</a>
+    </aside>
+    <div>
+      <div id="g1" style="margin-bottom:34px">
+        <h2>1 · Quick start</h2>
+        <div class="step"><span class="n">01</span><div><h3>Pick the card type</h3><p class="muted" style="margin:0">Pokémon English, Pokémon Japanese or Riftbound. Cardlab uses it to know which back to expect (the English blue frame, the Japanese gold frame, Riftbound's black-and-gold or blue), which notes apply, and that a Riftbound front can only be judged left to right. If the back you upload says otherwise, Cardlab tells you.</p></div></div>
+        <div class="step"><span class="n">02</span><div><h3>Upload both sides</h3><p class="muted" style="margin:0">Drag images onto the two panels, tap to take a photo, or browse. Each one is found and straightened automatically within a second or two, at the photo's full resolution.</p></div></div>
+        <div class="step"><span class="n">03</span><div><h3>Check the alignment</h3><p class="muted" style="margin:0">The thumbnails show the card squared up. If Cardlab could not find a card confidently it says so and asks you to place the four corners instead of guessing; Analyse stays locked until you do.</p></div></div>
+        <div class="step"><span class="n">04</span><div><h3>Analyse and read the report</h3><p class="muted" style="margin:0">Four estimated grades, a TAG-style breakdown, the centering diagram with real measurements, the defects that matter, and a calculator for whether grading pays. Everything runs on your device; nothing is uploaded.</p></div></div>
+      </div>
+
+      <div id="g2" style="margin-bottom:34px">
+        <h2>2 · Photography SOP</h2>
+        <p class="muted">Cardlab measures pixels. If the photo misrepresents the card, the grade will too — and the errors are larger than most people expect. Everything below is measured, not estimated: each figure comes from running a known-perfect synthetic card through the analyser with one fault introduced.</p>
+
+        <div class="sop-callout">
+          <b>The single biggest error</b>
+          <p>Measured straight off the photo, a camera tilt of <b>3°</b> already costs a perfectly centred card its PSA 10. Cardlab straightens every upload, which recovers it (section 2.3), but only if all four corners are in the shot and sharp. Shoot straight down, and keep the whole card in frame with surface around it.</p>
+        </div>
+
+        <h3 style="margin-top:26px">2.1 · Before you shoot</h3>
+        <ol class="checklist">
+          <li>Take the card out of the sleeve, toploader or binder page. Plastic adds glare and softens edges.</li>
+          <li>Blow or brush off dust — dust reads as surface flaws.</li>
+          <li>Handle by the edges. Fingerprints on a foil card show up in the surface scan.</li>
+          <li>Find a flat, level surface with room to light it from two sides.</li>
+          <li>Clean your phone lens. This one is skipped constantly and costs real sharpness.</li>
+        </ol>
+
+        <h3 style="margin-top:26px">2.2 · Framing</h3>
+        <p class="muted">Cardlab finds the card by its four straight cut edges, so a textured or unevenly lit surface (leather, wood, a desk mat) is fine. What it needs is to see those edges: a band of surface showing all the way round. A card cropped flush to the photo has no edge to find.</p>
+
+        <svg class="fig" viewBox="0 0 620 190" role="img" aria-label="Three framing examples: too tight, correct, and too far away">
+          <g>
+            <rect x="14" y="14" width="170" height="120" rx="4" fill="#FFFFFF" stroke="#C9CCD4" stroke-width="1.5"/>
+            <rect x="8" y="8" width="182" height="132" fill="none" stroke="#B32338" stroke-width="0" />
+            <rect x="14" y="14" width="170" height="120" fill="#EFE3B4"/>
+            <rect x="44" y="14" width="110" height="120" fill="#3F5C93"/>
+            <text x="99" y="158" class="fl fbad">Too tight</text>
+            <text x="99" y="174" class="fs">Edges cut off — nothing to measure</text>
+          </g>
+          <g>
+            <rect x="225" y="14" width="170" height="120" rx="4" fill="#FFFFFF" stroke="#C9CCD4" stroke-width="1.5"/>
+            <rect x="226" y="15" width="168" height="118" fill="#E7E8EC"/>
+            <rect x="272" y="30" width="76" height="88" fill="#EFE3B4" stroke="#14161A" stroke-width="1"/>
+            <rect x="285" y="41" width="50" height="66" fill="#3F5C93"/>
+            <path d="M272 24 L272 20 M348 24 L348 20 M266 30 L262 30 M266 118 L262 118" stroke="#0E7C56" stroke-width="1.5"/>
+            <text x="310" y="158" class="fl fgood">Correct</text>
+            <text x="310" y="174" class="fs">Clear margin on all four sides</text>
+          </g>
+          <g>
+            <rect x="436" y="14" width="170" height="120" rx="4" fill="#FFFFFF" stroke="#C9CCD4" stroke-width="1.5"/>
+            <rect x="437" y="15" width="168" height="118" fill="#E7E8EC"/>
+            <rect x="505" y="52" width="32" height="44" fill="#EFE3B4" stroke="#14161A" stroke-width="1"/>
+            <rect x="510" y="58" width="22" height="32" fill="#3F5C93"/>
+            <text x="521" y="158" class="fl fbad">Too far</text>
+            <text x="521" y="174" class="fs">Too few pixels to see wear</text>
+          </g>
+        </svg>
+
+        <p class="muted" style="font-size:13px">Get close enough that the card's long side spans <b style="color:var(--ink)">at least half the photo's height</b> (on a 12 MP phone camera that is about 2,000 pixels along the card), with surface visible all the way round. Cardlab crops the card out of the full-resolution photo itself, so there is no need to crop first.</p>
+
+        <h3 style="margin-top:26px">2.3 · Camera angle</h3>
+        <p class="muted">Perspective makes the near edge of a tilted card larger than the far edge, so measured straight off the photo, tilt reads as miscentering. Cardlab corrects the perspective automatically when it finds the four corners, which removes almost all of it, but the far side of a strongly tilted card is captured with fewer pixels, so shooting straight down still gives the cleanest read.</p>
+
+        <svg class="fig" viewBox="0 0 620 200" role="img" aria-label="Side view comparing a perpendicular camera to a tilted camera">
+          <g>
+            <text x="150" y="20" class="fl fgood">Correct — lens parallel to card</text>
+            <rect x="128" y="38" width="44" height="26" rx="3" fill="#14161A"/>
+            <circle cx="150" cy="51" r="7" fill="#F4F5F7"/>
+            <path d="M150 68 L150 138" stroke="#0E7C56" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <path d="M150 138 l-5 -8 l10 0 z" fill="#0E7C56"/>
+            <line x1="70" y1="150" x2="230" y2="150" stroke="#C9CCD4" stroke-width="1.5"/>
+            <rect x="112" y="143" width="76" height="7" fill="#EFE3B4" stroke="#14161A" stroke-width="1"/>
+            <path d="M138 150 L138 138 M162 150 L162 138" stroke="#0E7C56" stroke-width="1"/>
+            <text x="150" y="176" class="fs">Both borders measure equally</text>
+            <text x="150" y="190" class="fmono fgood">50.0 / 50.0</text>
+          </g>
+          <line x1="310" y1="24" x2="310" y2="186" stroke="#E3E5EA" stroke-width="1"/>
+          <g>
+            <text x="470" y="20" class="fl fbad">Wrong — camera tilted 10°</text>
+            <g transform="rotate(-16 452 51)">
+              <rect x="430" y="38" width="44" height="26" rx="3" fill="#14161A"/>
+              <circle cx="452" cy="51" r="7" fill="#F4F5F7"/>
+            </g>
+            <path d="M458 70 L482 136" stroke="#B32338" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <path d="M482 136 l-8 -4 l3 -8 z" fill="#B32338"/>
+            <line x1="390" y1="150" x2="550" y2="150" stroke="#C9CCD4" stroke-width="1.5"/>
+            <rect x="432" y="143" width="76" height="7" fill="#EFE3B4" stroke="#14161A" stroke-width="1"/>
+            <path d="M446 150 L446 138" stroke="#B32338" stroke-width="1"/>
+            <path d="M496 150 L496 138" stroke="#B32338" stroke-width="1"/>
+            <text x="470" y="176" class="fs">Far border foreshortens</text>
+            <text x="470" y="190" class="fmono fbad">53.2 / 46.8</text>
+          </g>
+        </svg>
+
+        <div class="tablewrap"><table class="ref">
+          <tr><th>Tilt</th><th>Measured straight off the photo</th><th style="text-align:right">After Cardlab's alignment</th></tr>
+          <tr><td class="v">0° (flat)</td><td class="v">50.0 / 50.0 · PSA 10</td><td class="v" style="text-align:right;color:var(--good)">49.7 / 50.3 · PSA 10</td></tr>
+          <tr><td class="v">3°</td><td class="v">50.8 / 49.2 · PSA 9</td><td class="v" style="text-align:right;color:var(--good)">50.4 / 49.6 · PSA 10</td></tr>
+          <tr><td class="v">10°</td><td class="v">53.2 / 46.8 · PSA 7</td><td class="v" style="text-align:right;color:var(--good)">50.2 / 49.8 · PSA 10</td></tr>
+          <tr><td class="v">15°</td><td class="v">55.6 / 44.4 · PSA 8</td><td class="v" style="text-align:right;color:var(--good)">50.9 / 49.1 · PSA 10</td></tr>
+          <tr><td class="v">20°</td><td class="v">54.4 / 45.6 · PSA 8</td><td class="v" style="text-align:right;color:var(--good)">49.3 / 50.7 · PSA 10</td></tr>
+        </table></div>
+        <p class="muted" style="font-size:13px">Every row is the <em>same perfectly centred card</em>, simulated with a camera three card-widths away. Prop your phone against a stack of books, use a tripod, or turn on your camera's grid and level for overhead shots.</p>
+
+        <h3 style="margin-top:26px">2.4 · Lighting</h3>
+        <p class="muted">You want light that reveals texture without creating hotspots. Two diffused sources at roughly 45° from opposite sides cancel each other's glare. A single direct source — especially your phone's flash — produces a specular blowout that hides real flaws and invents fake ones.</p>
+
+        <svg class="fig" viewBox="0 0 620 180" role="img" aria-label="Overhead lighting diagrams comparing two diffused lights to a single direct flash">
+          <g>
+            <text x="150" y="18" class="fl fgood">Two diffused sources</text>
+            <rect x="122" y="62" width="56" height="76" rx="2" fill="#EFE3B4" stroke="#14161A" stroke-width="1.2"/>
+            <rect x="132" y="72" width="36" height="56" fill="#3F5C93"/>
+            <rect x="40" y="46" width="34" height="46" rx="3" fill="#FFFFFF" stroke="#C9CCD4" stroke-width="1.5"/>
+            <rect x="226" y="46" width="34" height="46" rx="3" fill="#FFFFFF" stroke="#C9CCD4" stroke-width="1.5"/>
+            <path d="M78 74 L116 92 M84 62 L118 82 M72 88 L114 100" stroke="#2D5BFF" stroke-width="1" opacity=".55"/>
+            <path d="M222 74 L184 92 M216 62 L182 82 M228 88 L186 100" stroke="#2D5BFF" stroke-width="1" opacity=".55"/>
+            <text x="57" y="106" class="fs">45°</text>
+            <text x="243" y="106" class="fs">45°</text>
+            <text x="150" y="162" class="fs">Even illumination, no hotspot</text>
+          </g>
+          <line x1="310" y1="24" x2="310" y2="166" stroke="#E3E5EA" stroke-width="1"/>
+          <g>
+            <text x="470" y="18" class="fl fbad">Single direct flash</text>
+            <rect x="442" y="62" width="56" height="76" rx="2" fill="#EFE3B4" stroke="#14161A" stroke-width="1.2"/>
+            <rect x="452" y="72" width="36" height="56" fill="#3F5C93"/>
+            <ellipse cx="470" cy="94" rx="21" ry="25" fill="#FFFFFF" opacity=".85"/>
+            <ellipse cx="470" cy="94" rx="12" ry="15" fill="#FFFFFF"/>
+            <circle cx="470" cy="30" r="9" fill="#14161A"/>
+            <path d="M470 40 L470 60" stroke="#B32338" stroke-width="1.5"/>
+            <path d="M470 60 l-4 -7 l8 0 z" fill="#B32338"/>
+            <text x="470" y="162" class="fs">Blown highlight hides the surface</text>
+          </g>
+        </svg>
+
+        <div class="do-dont">
+          <div class="dd do"><b>Good light</b><ul>
+            <li>Two lamps at 45°, each through a diffuser (baking paper, a white t-shirt, a lampshade)</li>
+            <li>Overcast daylight near a window — nature's softbox</li>
+            <li>Light coming from the sides, not from behind the camera</li>
+          </ul></div>
+          <div class="dd dont"><b>Bad light</b><ul>
+            <li>Phone flash — never, under any circumstance</li>
+            <li>One bare bulb or spotlight directly overhead</li>
+            <li>Direct sunlight, which blows out foil completely</li>
+            <li>Mixed colour temperatures (warm lamp + cool daylight)</li>
+          </ul></div>
+        </div>
+        <p class="muted" style="font-size:13px">Foil and holo cards are the hard case: the pattern <em>is</em> reflective. Tilt the light rather than the card, and if a rainbow hotspot persists, move the lights further out to the sides.</p>
+
+        <h3 style="margin-top:26px">2.5 · Camera settings</h3>
+        <div class="tablewrap"><table class="ref">
+          <tr><th>Setting</th><th>Use</th><th>Why</th></tr>
+          <tr><td>Resolution</td><td class="v">1200×1600+ across the card</td><td>Below this, corner wear is invisible</td></tr>
+          <tr><td>Format</td><td class="v">JPG or PNG, max quality</td><td>Compression artefacts read as surface noise</td></tr>
+          <tr><td>Zoom</td><td class="v">1× optical, step closer</td><td>Digital zoom invents detail that isn't there</td></tr>
+          <tr><td>Focus</td><td class="v">Tap the card centre</td><td>Autofocus often locks onto the background</td></tr>
+          <tr><td>HDR / auto-enhance</td><td class="v">Off</td><td>Alters contrast the analyser reads as damage</td></tr>
+          <tr><td>Filters / beauty mode</td><td class="v">Off</td><td>Smoothing erases the flaws you're measuring</td></tr>
+          <tr><td>Portrait mode</td><td class="v">Off</td><td>Blurs edges — the exact thing being graded</td></tr>
+        </table></div>
+
+        <h3 style="margin-top:26px">2.6 · What each mistake costs</h3>
+        <p class="muted">Measured by introducing one fault at a time into a known PSA 10 synthetic card.</p>
+        <div class="tablewrap"><table class="ref">
+          <tr><th>Fault</th><th>Effect on the read</th><th style="text-align:right">Result</th></tr>
+          <tr><td>Cropped flush to the card</td><td>No surface left to find the cut against</td><td class="v" style="text-align:right;color:var(--bad)">asks you to place corners</td></tr>
+          <tr><td>Shot from too far away</td><td>Small wear and scratches are below one pixel</td><td class="v" style="text-align:right;color:var(--bad)">defects missed</td></tr>
+          <tr><td>20° tilt, aligned</td><td>Corrected to 49.3/50.7</td><td class="v" style="text-align:right;color:var(--good)">PSA 10</td></tr>
+          <tr><td>Soft focus (3 px blur)</td><td>Surface texture smeared, corners softened</td><td class="v" style="text-align:right">PSA 8</td></tr>
+          <tr><td>Glare across one side</td><td>Corners compared with border lit the same way, so not read as whitening</td><td class="v" style="text-align:right;color:var(--good)">handled</td></tr>
+          <tr><td>Glare on foil artwork</td><td>Surface flaws invented or masked</td><td class="v" style="text-align:right">unreliable</td></tr>
+        </table></div>
+
+        <h3 style="margin-top:26px">2.7 · The 60-second routine</h3>
+        <div class="step"><span class="n">01</span><div><h3>Set up once</h3><p class="muted" style="margin:0">Plain mid-grey or black surface, two diffused lamps at 45°, phone propped directly overhead. Leave it set up — you'll shoot every card the same way.</p></div></div>
+        <div class="step"><span class="n">02</span><div><h3>Place and align</h3><p class="muted" style="margin:0">Card flat, straight, roughly filling 70–80% of the frame with background visible all around. Use the grid overlay to square it up.</p></div></div>
+        <div class="step"><span class="n">03</span><div><h3>Tap focus, then shoot</h3><p class="muted" style="margin:0">Tap the centre of the card. Check no hotspot is sitting on the artwork. Shoot.</p></div></div>
+        <div class="step"><span class="n">04</span><div><h3>Flip and repeat</h3><p class="muted" style="margin:0">Turn the card over without moving the camera or lights, and shoot the back identically.</p></div></div>
+        <div class="step"><span class="n">05</span><div><h3>Check before uploading</h3><p class="muted" style="margin:0">Zoom in on a corner. If you can't see whether it's sharp or soft, neither can Cardlab — reshoot.</p></div></div>
+
+        <div class="sop-callout" style="margin-top:22px">
+          <b>Quick checklist</b>
+          <p style="margin-bottom:0">Sleeve off · lens clean · straight down · margin all round · two soft lights · no flash · tap to focus · HDR off · corner visible when zoomed · same setup for both sides</p>
+        </div>
+      </div>
+
+
+      <div id="g7" style="margin-bottom:34px">
+        <h2>3 · Crop &amp; Align</h2>
+        <p class="muted">Cardlab aligns every upload automatically. Crop &amp; align is where you check that result or fix it, and where you place the corners yourself when Cardlab could not find the card confidently.</p>
+
+        <div class="sop-callout">
+          <b>What it does</b>
+          <p>It opens on your original photo with the corners Cardlab used. Each corner maps the card back to a true rectangle; Cardlab then straightens it from the full-resolution photo and hands the analyser the exact card boundary. With <b>Snap to the card's edges</b> on, your corners are fine-tuned to the cut itself, so a fingertip placement on a phone is as precise as a careful one.</p>
+        </div>
+
+        <div class="tablewrap"><table class="ref">
+          <tr><th>Test card</th><th>Without alignment</th><th style="text-align:right">With alignment</th></tr>
+          <tr><td>Tilted 10°</td><td class="v">PSA 7 — reads 53.2/46.8</td><td class="v" style="text-align:right;color:var(--good)">PSA 10 — reads 50.2/49.8</td></tr>
+          <tr><td>Tilted 20°</td><td class="v">PSA 8 — reads 54.4/45.6</td><td class="v" style="text-align:right;color:var(--good)">PSA 10 — reads 49.3/50.7</td></tr>
+        </table></div>
+        <p class="muted" style="font-size:13px">Both rows are the same perfectly centred card. Alignment recovers the true grade from a badly shot photo.</p>
+
+        <div class="step"><span class="n">01</span><div><h3>Open it</h3><p class="muted" style="margin:0">Tap <b>Adjust alignment</b> under an image (or <b>Place corners</b> if Cardlab asked you to).</p></div></div>
+        <div class="step"><span class="n">02</span><div><h3>Check the outline</h3><p class="muted" style="margin:0">If the outline already hugs the card's cut edge on all four sides, there is nothing to do.</p></div></div>
+        <div class="step"><span class="n">03</span><div><h3>Move any corner that is off</h3><p class="muted" style="margin:0">Drag a handle onto the card's corner. On rounded corners, aim where the two straight edges would meet. A magnified loupe follows your finger.</p></div></div>
+        <div class="step"><span class="n">04</span><div><h3>Apply</h3><p class="muted" style="margin:0">The slot updates and Analyse unlocks. <b>Undo</b> under the image always returns to the photo as shot.</p></div></div>
+
+        <p class="muted" style="font-size:13px;margin-top:12px">Alignment corrects <em>geometry only</em>. It never alters brightness, colour or sharpness, so it cannot invent or hide condition problems.</p>
+      </div>
+
+      <div id="g8" style="margin-bottom:34px">
+        <h2>4 · Surface Inspector</h2>
+        <p class="muted">The inspector is a set of filters that amplify detail already present in your photo, so you can judge surface condition with your own eyes rather than relying only on the score. Open it from under either image, or from the report.</p>
+
+        <div class="tablewrap"><table class="ref">
+          <tr><th>Filter</th><th>What it reveals</th></tr>
+          <tr><td><b>Surface detail</b></td><td>Amplified high-pass. Strips colour and holo pattern away, leaving texture — scratches, print lines, embossing, handling marks.</td></tr>
+          <tr><td><b>Scratch map</b></td><td>Edge energy. Linear defects light up hot against the card's own texture. Bright streaks are scratches or creases.</td></tr>
+          <tr><td><b>Gloss &amp; relief</b></td><td>Amber = raised or reflective, blue = recessed. Pits, dents, indentations and gloss loss show as coloured pockets.</td></tr>
+          <tr><td><b>Blotch map</b></td><td>Regional tone deviation. Stains, water damage, fading and print blemishes appear as warm patches.</td></tr>
+        </table></div>
+
+        <div class="sop-callout">
+          <b>Filter opacity</b>
+          <p>The opacity slider blends the filter over your original photo. Sliding it partway is often the most useful setting — you see a defect highlighted <em>and</em> where it sits on the card at the same time. Scroll or use the zoom buttons to inspect a corner closely, and drag to pan.</p>
+        </div>
+
+        <p class="muted" style="font-size:13.5px">Two readouts sit under the view. <b style="color:var(--ink)">Texture</b> is the average high-frequency energy across the card — higher means a busier or rougher surface. <b style="color:var(--ink)">Defect area</b> is the share of the card whose local texture spikes well above the card's own baseline, which is where genuine flaws tend to live.</p>
+
+        <div class="disclaimer" style="margin-top:12px">
+          <b>What "microscopic" does and doesn't mean here.</b> These filters amplify what your camera already captured — they cannot resolve detail finer than the photo contains. A 300px-wide image will never reveal a hairline scratch no matter which filter you use. Real grading houses use calibrated lighting and high-magnification optics; this is a way to see your own photograph more clearly, not a microscope.
+        </div>
+      </div>
+
+      <div id="g3" style="margin-bottom:34px">
+        <h2>5 · Reading your report</h2>
+        <div class="tablewrap"><table class="ref">
+          <tr><th>Section</th><th>What it tells you</th></tr>
+          <tr><td><b>Verdict</b></td><td>Whether the card looks worth the cost and wait of professional grading</td></tr>
+          <tr><td><b>Grade slabs</b></td><td>Estimated grade on each company's own scale, with their grade name and a likely range</td></tr>
+          <tr><td><b>TAG-style breakdown</b></td><td>The 1000-point score, eight sub-grades (front and back for centering, corners, edges and surface) and the DINGS: defects that move the grade</td></tr>
+          <tr><td><b>Defects</b></td><td>Every defect found, front and back, with where it is and how severe</td></tr>
+          <tr><td><b>Grade probability</b></td><td>How likely each grade is once measurement uncertainty is counted</td></tr>
+          <tr><td><b>Is it worth grading?</b></td><td>Enter raw and graded prices and the cost; Cardlab weighs each price by how likely that grade is</td></tr>
+          <tr><td><b>For this card type</b></td><td>Notes for English Pokémon, Japanese Pokémon or Riftbound, with the ones that apply to this card highlighted</td></tr>
+          <tr><td><b>Centering</b></td><td>Measured border widths, left/right and top/bottom ratios, and which grades those ratios still allow</td></tr>
+          <tr><td><b>Attributes</b></td><td>Individual 0–10 scores for centering, corners, edges and surface</td></tr>
+          <tr><td><b>Confidence</b></td><td>How much the analysis trusts its own read, based on photo quality</td></tr>
+          <tr><td><b>Photo notes</b></td><td>Specific problems found with your images and how to fix them</td></tr>
+          <tr><td><b>Inspect surface</b></td><td>Opens the filter views so you can check scratches and pits yourself</td></tr>
+          <tr><td><b>Save report image</b></td><td>A 1080&times;1350 summary picture to post with a listing or send in a chat. On a phone it opens the share sheet.</td></tr>
+        </table></div>
+      </div>
+
+      <div id="g10" style="margin-bottom:34px">
+        <h2>5b · Card types</h2>
+        <div class="tablewrap"><table class="ref">
+          <tr><th>Card type</th><th>Front</th><th>Back Cardlab expects</th><th>Watch for</th></tr>
+          <tr><td><b>Pokémon English</b></td><td>Yellow border before Scarlet &amp; Violet (March 2023), silver since</td><td>Blue frame, swirl, Poké Ball</td><td>Factory centering around 60/40 is common; roller lines on holos</td></tr>
+          <tr><td><b>Pokémon Japanese</b></td><td>Silver border on modern cards (since 2010), yellow on vintage</td><td>Thick gold frame around a blue, rainbow-lit centre (since 2001)</td><td>High-gloss surface shows hairlines and fingerprints; centering is usually tight</td></tr>
+          <tr><td><b>Riftbound</b></td><td>Printed frame rule; collector line below it</td><td>Blue (main deck), white (runes), or black with gold (Legends, Battlefields)</td><td>Some Origins cards were cut with worn tools and have rough edges</td></tr>
+        </table></div>
+        <p class="muted" style="font-size:13px">All three are 63&times;88 mm, which is what the Dimensions check measures against. PSA, BGS, CGC and TAG all grade all three; TAG announced Riftbound in November 2025 but does not list it by name, so check before sending.</p>
+      </div>
+
+      <div id="g4" style="margin-bottom:34px">
+        <h2>6 · Centering explained</h2>
+        <p class="muted">Centering is the one attribute that can be measured objectively, which is why it's the most reliable number in your report. It describes how evenly the card's printed border sits inside its cut edges.</p>
+        <p class="muted">A ratio of 55/45 means one border is 55% of the combined border width and the opposite is 45%. Perfect is 50/50. Cardlab measures the border on all four sides in pixels, then reports the horizontal and vertical ratios separately — a card can be perfect one way and badly off the other.</p>
+        <div class="tablewrap"><table class="ref">
+          <tr><th>Front ratio</th><th>Typically allows up to</th></tr>
+          <tr><td class="v">51/49</td><td>TAG Pristine 10</td></tr>
+          <tr><td class="v">55/45</td><td>PSA 10 · BGS 9.5 · CGC 10 · TAG Gem Mint 10</td></tr>
+          <tr><td class="v">60/40</td><td>PSA 9 · BGS 9 · CGC 9 · TAG 9</td></tr>
+          <tr><td class="v">65/35</td><td>PSA 8 · BGS 8.5 · CGC 8 · TAG 8</td></tr>
+          <tr><td class="v">70/30</td><td>PSA 7 · BGS 8 · CGC 7 · TAG 7</td></tr>
+          <tr><td class="v">75/25</td><td>PSA 6 · BGS 7 · CGC 6 · TAG 6</td></tr>
+        </table></div>
+        <p class="muted" style="font-size:13px">Backs are judged more leniently: about 75/25 still allows a PSA or CGC 10, and TAG allows 65/35 on a trading-card back for Gem Mint (52/48 for Pristine). Beckett is stricter on backs. Cardlab measures the back against each company's back limits separately.</p>
+        <p class="muted" style="font-size:13px">On the Japanese back the gold frame melts into the blue over several pixels; Cardlab measures how far the gold reaches rather than looking for a sharp line. On a Riftbound front the collector line sits below the printed frame, so the bottom gap is wider by design and only left/right centering is used. Full-art cards with no border band are flagged rather than measured.</p>
+      </div>
+
+      <div id="g5" style="margin-bottom:34px">
+        <h2>7 · The four scales</h2>
+        <div class="tablewrap"><table class="ref">
+          <tr><th>Company</th><th>Scale</th><th>Character</th></tr>
+          <tr><td><b>PSA</b></td><td class="v">1–10 whole</td><td>One overall grade, no subgrades. Historically the most liquid slab for Pokémon.</td></tr>
+          <tr><td><b>BGS</b></td><td class="v">1–10 half</td><td>Four subgrades plus an overall that is held near the weakest one. Black Label = four perfect 10s.</td></tr>
+          <tr><td><b>CGC</b></td><td class="v">1–10 half</td><td>Half-point scale with two 10s: Pristine 10 above Gem Mint 10, then Mint+ 9.5.</td></tr>
+          <tr><td><b>TAG</b></td><td class="v">100–1000 pts</td><td>Machine grading. Pristine 10 at 990+, Gem Mint 10 at 950–989, Mint 9 at 900–949, then half a grade every 50 points. No 9.5. Reports eight sub-grades and every DING (a defect that moves the grade).</td></tr>
+        </table></div>
+      </div>
+
+      <div id="g6">
+        <h2>8 · Limits &amp; accuracy</h2>
+        <p class="muted">Cardlab measures what a photograph can show. Some things it fundamentally cannot see:</p>
+        <ul class="muted" style="font-size:13.5px;padding-left:18px">
+          <li>Print lines, roller marks and dimples that only appear under angled light</li>
+          <li>Gloss loss and scuffing that need a raking light source to reveal</li>
+          <li>Recolouring, trimming, cleaning and other alterations</li>
+          <li>Bends and warping, which are three-dimensional</li>
+          <li>Authenticity — Cardlab has no idea whether your card is real</li>
+        </ul>
+        <p class="muted" style="font-size:13.5px">How Cardlab's TAG estimate is built: the score bands and centering limits above are the ones TAG publishes. TAG does not publish how it combines its sub-grades, so that part is Cardlab's own model. Use <b>Calibrate</b> with your real results to correct any scale for your cards.</p>
+        <div class="disclaimer" style="margin-top:14px">
+          <b>This is an estimate, not a grade.</b> Cardlab is an independent tool and is not affiliated with PSA, Beckett (BGS), CGC or TAG. It does not replicate their proprietary grading systems, and its output has no bearing on what any company will actually assign. Real grading is performed by trained humans (or, at TAG, by proprietary calibrated imaging hardware) under controlled lighting. Treat these numbers as a pre-screen to decide what's worth submitting.
+        </div>
+
+      </div>
+
+      <div id="g9" style="margin-bottom:34px">
+        <h2>9 · Using Cardlab on your phone or tablet</h2>
+        <p class="muted">Cardlab is a single file with no installation and no server. It runs on iPhone, iPad, Android phones and Android tablets in any modern browser, and it keeps working with no signal — your photos never leave the device.</p>
+
+        <div class="sop-callout">
+          <b>Best of both</b>
+          <p>Shooting on your phone and grading on your phone is the fastest loop: take the photo, align it, grade it, and reshoot immediately if the confidence comes back low.</p>
+        </div>
+
+        <h3 style="margin-top:22px">On iPhone or iPad</h3>
+        <div class="step"><span class="n">01</span><div><h3>Get the file onto the device</h3><p class="muted" style="margin:0">AirDrop it from your Mac, or email it to yourself, or save it into iCloud Drive. It will land in the Files app.</p></div></div>
+        <div class="step"><span class="n">02</span><div><h3>Open it</h3><p class="muted" style="margin:0">Tap the file in Files. Safari opens it directly. If nothing happens, long-press it and choose <b>Share → Safari</b>.</p></div></div>
+        <div class="step"><span class="n">03</span><div><h3>Add it to your Home Screen</h3><p class="muted" style="margin:0">In Safari, tap the share button, then <b>Add to Home Screen</b>. Cardlab then opens full-screen with its own icon, like an app.</p></div></div>
+
+        <h3 style="margin-top:22px">On Android</h3>
+        <div class="step"><span class="n">01</span><div><h3>Get the file onto the device</h3><p class="muted" style="margin:0">Email it, send it via Google Drive, or copy it over by USB. It will land in Downloads.</p></div></div>
+        <div class="step"><span class="n">02</span><div><h3>Open it with Chrome</h3><p class="muted" style="margin:0">Tap it in Files or the Downloads app; pick <b>Chrome</b> if you're asked which app to use.</p></div></div>
+        <div class="step"><span class="n">03</span><div><h3>Add to Home screen</h3><p class="muted" style="margin:0">Chrome menu → <b>Add to Home screen</b>.</p></div></div>
+
+        <h3 style="margin-top:22px">What changes on a touch device</h3>
+        <div class="tablewrap"><table class="ref">
+          <tr><th>Feature</th><th>On phone and tablet</th></tr>
+          <tr><td><b>Take photo</b></td><td>A camera button appears on each slot and opens the rear camera directly</td></tr>
+          <tr><td><b>Crop &amp; Align</b></td><td>Corner handles are enlarged with a wider grab area for fingertips</td></tr>
+          <tr><td><b>Surface Inspector</b></td><td>Pinch to zoom, drag one finger to pan</td></tr>
+          <tr><td><b>Processing size</b></td><td>Automatically reduced on small screens so analysis stays fast</td></tr>
+          <tr><td><b>Layout</b></td><td>Panels stack, dialogs go full-screen, and notches are respected</td></tr>
+        </table></div>
+
+        <h3 style="margin-top:22px">Shooting with a phone</h3>
+        <p class="muted">A modern phone camera has plenty of resolution for grading — the problem is always holding it flat. Section 2.3 showed a 3° tilt costs two PSA grades.</p>
+        <ul class="muted" style="font-size:13.5px;padding-left:18px">
+          <li>Rest the phone on the rim of a glass or a stack of books so it sits level over the card</li>
+          <li>Turn on the camera grid, and use the level indicator for overhead shots on iPhone</li>
+          <li>Use the volume button or a timer so you aren't pushing the phone as you shoot</li>
+          <li>Never use the flash — it sits right beside the lens and blows out foil completely</li>
+          <li>Shoot near a window on an overcast day if you have no lamps</li>
+          <li>Then run <b>Crop &amp; Align</b> anyway — it corrects whatever tilt is left</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CALIBRATE ============ -->
+<section id="v-calibrate" class="view">
+  <p class="eyebrow">Tune to your results</p>
+  <h1>Calibration</h1>
+  <p class="lede">Cardlab's thresholds are set from first principles, not from your camera or your cards. Record what your cards actually graded and it will learn a correction.</p>
+  <hr class="sep">
+  <div id="calBody"></div>
+</section>
+
+<!-- ============ HISTORY ============ -->
+<section id="v-history" class="view">
+  <p class="eyebrow">This session</p>
+  <h1>Graded cards</h1>
+  <p class="lede">Cards you have analysed, saved on this device. Nothing is uploaded — clearing your browser data will remove them.</p>
+  <hr class="sep">
+  <div id="histBody"></div>
+</section>
+
+</main>
+
+<!-- ============ CROP & ALIGN EDITOR ============ -->
+<div class="modal" id="editorModal" hidden>
+  <div class="sheet">
+    <div class="sheet-hd">
+      <div>
+        <p class="eyebrow" style="margin:0">Crop &amp; align</p>
+        <h2 id="editorTitle" style="margin:2px 0 0">Align the front</h2>
+      </div>
+      <button class="xbtn" onclick="closeEditor()" aria-label="Close">&times;</button>
+    </div>
+    <div class="sheet-bd">
+      <div id="edStage" class="stage"><canvas id="edCanvas"></canvas></div>
+      <p id="edHint" class="muted" style="font-size:12.5px;margin:10px 0 0;text-align:center">Drag the four corners onto the card.</p>
+      <p class="muted" style="font-size:12.5px;margin:6px 0 0;text-align:center">
+        Put each handle on a corner of the card. Rounded corners: aim where the two straight edges would meet.
+        Cardlab straightens the perspective and squares the card up.
+      </p>
+      <label class="snap-row"><input type="checkbox" id="edSnap" checked>
+        Snap to the card&rsquo;s edges <span class="muted">(fine-tunes your corners to the exact cut, at full resolution)</span></label>
+    </div>
+    <div class="sheet-ft">
+      <button class="btn ghost" onclick="autoQuad()">Auto-detect</button>
+      <button class="btn ghost" onclick="resetQuad()">Reset</button>
+      <span style="flex:1"></span>
+      <button class="btn ghost" onclick="closeEditor()">Cancel</button>
+      <button class="btn" onclick="applyEditor()">Apply</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SURFACE INSPECTOR ============ -->
+<div class="modal" id="inspectModal" hidden>
+  <div class="sheet wide">
+    <div class="sheet-hd">
+      <div>
+        <p class="eyebrow" style="margin:0">Surface inspector</p>
+        <h2 style="margin:2px 0 0">Microscopic view</h2>
+      </div>
+      <button class="xbtn" onclick="closeInspector()" aria-label="Close">&times;</button>
+    </div>
+    <div class="sheet-bd">
+      <div class="ins-controls">
+        <div class="seg" role="group" aria-label="Filter">
+          <button data-insfilter="detail"  aria-pressed="true"  onclick="setInsFilter('detail')">Surface detail</button>
+          <button data-insfilter="scratch" aria-pressed="false" onclick="setInsFilter('scratch')">Scratch map</button>
+          <button data-insfilter="gloss"   aria-pressed="false" onclick="setInsFilter('gloss')">Gloss &amp; relief</button>
+          <button data-insfilter="blotch"  aria-pressed="false" onclick="setInsFilter('blotch')">Blotch map</button>
+        </div>
+        <div class="seg small" role="group" aria-label="Side">
+          <button data-insside="front" aria-pressed="true"  onclick="setInsSide('front')">Front</button>
+          <button data-insside="back"  aria-pressed="false" onclick="setInsSide('back')">Back</button>
+        </div>
+      </div>
+
+      <div id="insStage" class="stage dark">
+        <canvas id="insCanvas"></canvas>
+        <div id="insBusy" class="busy" hidden><span class="spin"></span>Processing…</div>
+      </div>
+
+      <div class="ins-sliders">
+        <label class="slide">
+          <span>Filter opacity <b id="insOpacityLabel">100%</b></span>
+          <input type="range" min="0" max="100" value="100" oninput="setInsOpacity(+this.value)">
+        </label>
+        <div class="zoomrow">
+          <span class="muted" style="font-size:12px">Zoom <b id="insZoomLabel" class="mono">1.0×</b></span>
+          <button class="btn ghost tiny" onclick="insZoom(1/1.4)">&minus;</button>
+          <button class="btn ghost tiny" onclick="insZoom(1.4)">+</button>
+          <button class="btn ghost tiny" onclick="INS.zoom=1;INS.panX=0;INS.panY=0;drawInspector()">Fit</button>
+        </div>
+      </div>
+
+      <p id="insHint" class="muted" style="font-size:12.5px;margin:10px 0 0">Amplified high-pass. Scratches, print lines and texture the eye glosses over.</p>
+      <div id="insStats" class="ins-stats"></div>
+      <p class="muted" style="font-size:12px;margin:10px 0 0">
+        These views amplify detail that is already present in your photograph — they cannot exceed
+        the resolution you captured. Sharper, better-lit images reveal genuinely more.
+      </p>
+    </div>
+  </div>
+</div>
+
+
+<footer class="wrap">
+  <p style="margin:0">Cardlab runs entirely in your browser — images are never uploaded. Estimates only; not affiliated with PSA, Beckett, CGC or TAG.</p>
+</footer>
+
+<script src="js/analysis/engine.js"></script>
+<script src="js/analysis/grading.js"></script>
+<script src="js/imaging/perspective.js"></script>
+<script src="js/imaging/filters.js"></script>
+<script src="js/imaging/card-finder.js"></script>
+<script src="js/game/profiles.js"></script>
+<script src="js/ui/report-panels.js"></script>
+<script src="js/ui/app-state.js"></script>
+<script src="js/ui/render.js"></script>
+<script src="js/ui/crop-editor.js"></script>
+<script src="js/ui/inspector.js"></script>
+<script src="js/ui/theme.js"></script>
+<script src="js/ui/flow-stepper.js"></script>
+<script src="js/ui/auto-align.js"></script>
+<script src="js/ui/sample-card.js"></script>
+<script src="js/ui/condition-map.js"></script>
+<script src="js/storage/collection.js"></script>
+<script src="js/calibration/calibration.js"></script>
+<script src="js/calibration/calibration-view.js"></script>
+<script src="js/ui/deep-zoom.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
